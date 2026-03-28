@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guitar Practice Suite</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0e0c;
+        --surface: #1a1814;
+        --surface2: #211f1b;
+        --border: #2a2620;
+        --gold: #e8c97a;
+        --green: #7ec8a4;
+        --blue: #7ab8e8;
+        --red: #e87a8a;
+        --text: #f0e8d8;
+        --muted: #7a7060;
+        --dim: #4a4640;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+      }
+
+      /* NAV */
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .nav-brand {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+        margin-right: 16px;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .nav-link {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--border);
+      }
+      .nav-link.active {
+        color: var(--gold);
+        background: var(--border);
+      }
+
+      /* PAGE */
+      .page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+
+      .hero {
+        margin-bottom: 48px;
+      }
+      .hero-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 3.5rem;
+        letter-spacing: 5px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .hero-sub {
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 8px;
+      }
+
+      .today-bar {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 24px;
+        margin-bottom: 40px;
+      }
+      .today-label {
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .today-date {
+        font-size: 0.85rem;
+        color: var(--text);
+        margin-top: 2px;
+      }
+      .today-divider {
+        width: 1px;
+        height: 32px;
+        background: var(--border);
+      }
+      .overall-streak {
+        text-align: center;
+      }
+      .streak-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2rem;
+        line-height: 1;
+        color: var(--gold);
+      }
+      .streak-label {
+        font-size: 0.6rem;
+        letter-spacing: 2px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .section-label {
+        font-size: 0.65rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+
+      .drills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 16px;
+      }
+
+      .drill-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          border-color 0.2s,
+          transform 0.15s;
+        text-decoration: none;
+        display: block;
+      }
+      .drill-card:hover {
+        transform: translateY(-2px);
+      }
+      .drill-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        opacity: 0.8;
+      }
+      .drill-card.gold::before {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+      }
+      .drill-card.green::before {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--green),
+          transparent
+        );
+      }
+      .drill-card.blue::before {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--blue),
+          transparent
+        );
+      }
+      .drill-card.red::before {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--red),
+          transparent
+        );
+      }
+      .drill-card.gold:hover {
+        border-color: var(--gold);
+      }
+      .drill-card.green:hover {
+        border-color: var(--green);
+      }
+      .drill-card.blue:hover {
+        border-color: var(--blue);
+      }
+      .drill-card.red:hover {
+        border-color: var(--red);
+      }
+
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .card-icon {
+        font-size: 2rem;
+        line-height: 1;
+      }
+      .card-streak {
+        text-align: right;
+      }
+      .card-streak-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.8rem;
+        line-height: 1;
+      }
+      .drill-card.gold .card-streak-num {
+        color: var(--gold);
+      }
+      .drill-card.green .card-streak-num {
+        color: var(--green);
+      }
+      .drill-card.blue .card-streak-num {
+        color: var(--blue);
+      }
+      .drill-card.red .card-streak-num {
+        color: var(--red);
+      }
+      .card-streak-label {
+        font-size: 0.6rem;
+        letter-spacing: 1px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .card-name {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: 2px;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .card-desc {
+        font-size: 0.7rem;
+        color: var(--muted);
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-last {
+        font-size: 0.62rem;
+        color: var(--dim);
+        letter-spacing: 1px;
+      }
+      .card-cta {
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-family: 'DM Mono', monospace;
+        transition: all 0.15s;
+      }
+      .drill-card.gold .card-cta {
+        background: var(--gold);
+        color: #0f0e0c;
+      }
+      .drill-card.green .card-cta {
+        background: var(--green);
+        color: #0f0e0c;
+      }
+      .drill-card.blue .card-cta {
+        background: var(--blue);
+        color: #0f0e0c;
+      }
+      .drill-card.red .card-cta {
+        background: var(--red);
+        color: #0f0e0c;
+      }
+
+      /* Help accordion */
+      .help-section {
+        margin-top: 40px;
+      }
+      .help-toggle {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .help-toggle:hover {
+        border-color: var(--dim);
+        color: var(--text);
+      }
+      .help-toggle .arrow {
+        transition: transform 0.2s;
+      }
+      .help-toggle.open .arrow {
+        transform: rotate(180deg);
+      }
+      .help-body {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        padding: 0 20px;
+      }
+      .help-body.open {
+        display: block;
+        padding: 20px;
+      }
+      .help-item {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .help-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+      .help-item-title {
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .help-item-body {
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .help-item-body strong {
+        color: var(--text);
+      }
+      .help-step {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      .help-step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .help-step-text {
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">🎸 GPS</a>
+      <a class="nav-link active" href="index.html">Dashboard</a>
+      <a class="nav-link" href="fretboard-drill.html">Fretboard</a>
+      <a class="nav-link" href="scale-drill.html">Scales</a>
+      <a class="nav-link" href="octave-explorer.html">Octaves</a>
+      <a class="nav-link" href="metronome-drill.html">Metronome</a>
+    </nav>
+
+    <div class="page">
+      <div class="hero">
+        <div class="hero-title">Guitar Practice Suite</div>
+        <div class="hero-sub">
+          Your daily drill companion · Stay consistent · Track progress
+        </div>
+      </div>
+
+      <div class="today-bar">
+        <div>
+          <div class="today-label">Today</div>
+          <div class="today-date" id="todayDate">—</div>
+        </div>
+        <div class="today-divider"></div>
+        <div class="overall-streak">
+          <div class="streak-num" id="overallStreak">0</div>
+          <div class="streak-label">Day Streak</div>
+        </div>
+        <div class="today-divider"></div>
+        <div>
+          <div class="today-label">Total Sessions</div>
+          <div class="today-date" id="totalSessions">0</div>
+        </div>
+      </div>
+
+      <div class="section-label">Your Drills</div>
+      <div class="drills-grid" id="drillsGrid"></div>
+
+      <div class="help-section">
+        <button class="help-toggle" onclick="toggleHelp(this)">
+          <span>How to use this suite</span>
+          <span class="arrow">▾</span>
+        </button>
+        <div class="help-body">
+          <div class="help-item">
+            <div class="help-item-title">📋 Daily Practice Structure</div>
+            <div class="help-item-body">
+              <div class="help-step">
+                <div class="help-step-num">1</div>
+                <div class="help-step-text">
+                  <strong>Fretboard Drill — 5 min.</strong> Warm up fingers and
+                  lock in string/fret positions.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">2</div>
+                <div class="help-step-text">
+                  <strong>Scale Drill — 5 min.</strong> C Major, A Minor, or 2
+                  Octaves up and down.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">3</div>
+                <div class="help-step-text">
+                  <strong>Octave Explorer — 3 min.</strong> Find this week's
+                  focus note across strings. Hum along.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">4</div>
+                <div class="help-step-text">
+                  <strong>Metronome Drill — 5 min.</strong> Quarter notes first,
+                  then 8th notes. Build towards 100 BPM.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">5</div>
+                <div class="help-step-text">
+                  <strong>Songs — 12 min.</strong> Play your songs. End every
+                  session on something familiar and fun.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">🔥 Streaks & Tracking</div>
+            <div class="help-item-body">
+              Each drill tracks its own <strong>day streak</strong> — practice
+              it at least once per day to keep the streak alive. The
+              <strong>overall streak</strong> here shows your highest streak
+              across all drills. All data saves automatically in your browser —
+              no account needed.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⚠️ Data Storage Note</div>
+            <div class="help-item-body">
+              Streaks are stored in your
+              <strong>browser's local storage</strong>. Clearing browser data
+              will reset them. Always open from the same browser and don't clear
+              site data for this page.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const Store = {
+        get: (k, d) => {
+          try {
+            const v = localStorage.getItem(k);
+            return v !== null ? JSON.parse(v) : d;
+          } catch {
+            return d;
+          }
+        },
+        set: (k, v) => {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
+        },
+      };
+
+      const drills = [
+        {
+          id: 'fretboard',
+          name: 'Fretboard Drill',
+          icon: '🎸',
+          desc: 'String + fret → note name',
+          color: 'gold',
+          href: 'fretboard-drill.html',
+        },
+        {
+          id: 'scale',
+          name: 'Scale Drill',
+          icon: '🎵',
+          desc: 'C Major · A Minor · 2 Octaves',
+          color: 'green',
+          href: 'scale-drill.html',
+        },
+        {
+          id: 'octave',
+          name: 'Octave Explorer',
+          icon: '🔍',
+          desc: 'Same note across all strings',
+          color: 'blue',
+          href: 'octave-explorer.html',
+        },
+        {
+          id: 'metro',
+          name: 'Metronome Drill',
+          icon: '⏱',
+          desc: 'Quarter & 8th note control',
+          color: 'red',
+          href: 'metronome-drill.html',
+        },
+      ];
+
+      function formatDate(dateStr) {
+        if (!dateStr) return 'Never practiced';
+        const d = new Date(dateStr);
+        const today = new Date();
+        const diff = Math.floor((today - d) / 86400000);
+        if (diff === 0) return 'Practiced today ✓';
+        if (diff === 1) return 'Yesterday';
+        return `${diff} days ago`;
+      }
+
+      function render() {
+        const today = new Date().toLocaleDateString('en-IN', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
+        document.getElementById('todayDate').textContent = today;
+
+        let totalSessions = 0;
+        let maxStreak = 0;
+
+        const grid = document.getElementById('drillsGrid');
+        grid.innerHTML = '';
+
+        drills.forEach((d) => {
+          const streak = Store.get(`gps_${d.id}_streak`, 0);
+          const last = Store.get(`gps_${d.id}_last`, null);
+          const total = Store.get(`gps_${d.id}_total`, 0);
+          totalSessions += total;
+          maxStreak = Math.max(maxStreak, streak);
+
+          grid.innerHTML += `
+        <a class="drill-card ${d.color}" href="${d.href}">
+          <div class="card-top">
+            <div class="card-icon">${d.icon}</div>
+            <div class="card-streak">
+              <div class="card-streak-num">${streak}</div>
+              <div class="card-streak-label">Day Streak</div>
+            </div>
+          </div>
+          <div class="card-name">${d.name}</div>
+          <div class="card-desc">${d.desc}</div>
+          <div class="card-footer">
+            <div class="card-last">${formatDate(last)}</div>
+            <button class="card-cta">Start →</button>
+          </div>
+        </a>`;
+        });
+
+        document.getElementById('totalSessions').textContent = totalSessions;
+        document.getElementById('overallStreak').textContent = maxStreak;
+      }
+
+      render();
+
+      function toggleHelp(btn) {
+        btn.classList.toggle('open');
+        btn.nextElementSibling.classList.toggle('open');
+      }
+    </script>
+  </body>
+</html>

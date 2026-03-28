@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metronome Drill · GPS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0e0c;
+        --surface: #1a1814;
+        --surface2: #211f1b;
+        --border: #2a2620;
+        --gold: #e8c97a;
+        --green: #7ec8a4;
+        --blue: #7ab8e8;
+        --red: #e87a8a;
+        --text: #f0e8d8;
+        --muted: #7a7060;
+        --dim: #4a4640;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .nav-brand {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+        margin-right: 16px;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .nav-link {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--border);
+      }
+      .nav-link.active {
+        color: var(--red);
+        background: var(--border);
+      }
+
+      .page {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+      .page-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.4rem;
+        letter-spacing: 4px;
+        color: var(--red);
+        line-height: 1;
+      }
+      .page-sub {
+        font-size: 0.68rem;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 4px;
+        margin-bottom: 28px;
+      }
+
+      /* Note value selector */
+      .note-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .note-tab {
+        flex: 1;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        font-size: 0.68rem;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+      .note-tab.active {
+        background: var(--red);
+        border-color: var(--red);
+        color: #0f0e0c;
+        font-weight: 600;
+      }
+      .note-tab-sym {
+        font-size: 1.4rem;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      /* BPM */
+      .bpm-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+      }
+      .bpm-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .bpm-label {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .bpm-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .bpm-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.1s;
+      }
+      .bpm-btn:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .bpm-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.8rem;
+        color: var(--red);
+        line-height: 1;
+        min-width: 70px;
+        text-align: center;
+      }
+      .bpm-unit {
+        font-size: 0.62rem;
+        color: var(--muted);
+        letter-spacing: 2px;
+      }
+      .bpm-slider {
+        width: 100%;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+      .bpm-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--red);
+        cursor: pointer;
+      }
+
+      /* Beat display */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px 24px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--red),
+          transparent
+        );
+      }
+
+      .beats-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .beat-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .beat-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.2rem;
+        color: var(--dim);
+        transition: all 0.08s;
+      }
+      .beat-box.beat-1 {
+        border-color: var(--dim);
+      }
+      .beat-box.active {
+        background: var(--red);
+        border-color: var(--red);
+        color: #0f0e0c;
+        transform: scale(1.1);
+        box-shadow: 0 0 16px rgba(232, 122, 138, 0.5);
+      }
+      .beat-box.accent {
+        border-color: var(--gold);
+      }
+      .beat-box.accent.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        box-shadow: 0 0 16px rgba(232, 201, 122, 0.5);
+      }
+      .sub-box {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: var(--dim);
+        transition: all 0.08s;
+      }
+      .sub-box.active {
+        background: var(--red);
+        border-color: var(--red);
+        color: #0f0e0c;
+        transform: scale(1.05);
+      }
+      .beat-label {
+        font-size: 0.6rem;
+        color: var(--dim);
+        letter-spacing: 1px;
+      }
+
+      /* Count display */
+      .count-display {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1rem;
+        letter-spacing: 6px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .count-display span.cur {
+        color: var(--red);
+        font-size: 1.2rem;
+      }
+
+      /* Tip */
+      .tip-box {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 0.68rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .tip-box strong {
+        color: var(--text);
+      }
+
+      /* Play button */
+      .play-btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 12px;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.9rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: none;
+        background: var(--red);
+        color: #0f0e0c;
+        font-weight: 600;
+        transition: all 0.15s;
+        margin-bottom: 16px;
+      }
+      .play-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+      .play-btn.playing {
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .stat {
+        background: var(--surface);
+        padding: 12px;
+        text-align: center;
+      }
+      .stat-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.6rem;
+        color: var(--red);
+        line-height: 1;
+      }
+      .stat-label {
+        font-size: 0.58rem;
+        letter-spacing: 2px;
+        color: var(--dim);
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      /* Goal tracker */
+      .goal-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+      }
+      .goal-label {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .goal-track {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .goal-bar-wrap {
+        flex: 1;
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .goal-bar {
+        height: 100%;
+        background: var(--red);
+        border-radius: 4px;
+        transition: width 0.3s;
+      }
+      .goal-text {
+        font-size: 0.68rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .goal-text span {
+        color: var(--red);
+        font-weight: 600;
+      }
+
+      .help-section {
+        margin-top: 20px;
+      }
+      .help-toggle {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .help-toggle:hover {
+        border-color: var(--dim);
+        color: var(--text);
+      }
+      .help-toggle .arrow {
+        transition: transform 0.2s;
+      }
+      .help-toggle.open .arrow {
+        transform: rotate(180deg);
+      }
+      .help-body {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+      }
+      .help-body.open {
+        display: block;
+        padding: 20px;
+      }
+      .help-item {
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .help-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+      .help-item-title {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--red);
+        margin-bottom: 8px;
+      }
+      .help-item-body {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .help-item-body strong {
+        color: var(--text);
+      }
+      .help-step {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .help-step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .help-step-text {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">🎸 GPS</a>
+      <a class="nav-link" href="index.html">Dashboard</a>
+      <a class="nav-link" href="fretboard-drill.html">Fretboard</a>
+      <a class="nav-link" href="scale-drill.html">Scales</a>
+      <a class="nav-link" href="octave-explorer.html">Octaves</a>
+      <a class="nav-link active" href="metronome-drill.html">Metronome</a>
+    </nav>
+
+    <div class="page">
+      <div class="page-title">Metronome Drill</div>
+      <div class="page-sub">Train your timing · Quarter & 8th notes</div>
+
+      <!-- Note value selector -->
+      <div class="note-tabs">
+        <button
+          class="note-tab active"
+          id="tabQuarter"
+          onclick="setNoteValue('quarter')"
+        >
+          <span class="note-tab-sym">♩</span>Quarter Note<br /><span
+            style="font-size: 0.6rem; color: inherit; opacity: 0.7"
+            >1 note per beat</span
+          >
+        </button>
+        <button
+          class="note-tab"
+          id="tabEighth"
+          onclick="setNoteValue('eighth')"
+        >
+          <span class="note-tab-sym">♪♪</span>8th Notes<br /><span
+            style="font-size: 0.6rem; color: inherit; opacity: 0.7"
+            >2 notes per beat</span
+          >
+        </button>
+      </div>
+
+      <!-- BPM -->
+      <div class="bpm-card">
+        <div class="bpm-top">
+          <div>
+            <div class="bpm-label">Tempo</div>
+            <div class="bpm-unit">beats per minute</div>
+          </div>
+          <div class="bpm-controls">
+            <button class="bpm-btn" onclick="changeBpm(-5)">−</button>
+            <div>
+              <div class="bpm-num" id="bpmDisplay">60</div>
+            </div>
+            <button class="bpm-btn" onclick="changeBpm(+5)">+</button>
+          </div>
+        </div>
+        <input
+          class="bpm-slider"
+          type="range"
+          min="40"
+          max="120"
+          value="60"
+          id="bpmSlider"
+          oninput="setBpm(+this.value)"
+        />
+      </div>
+
+      <!-- Beat display -->
+      <div class="card">
+        <div class="beats-row" id="beatsRow"></div>
+        <div class="count-display" id="countDisplay">1 · 2 · 3 · 4</div>
+        <div class="tip-box" id="tipBox">
+          <strong>Quarter notes:</strong> One note per click. Count 1-2-3-4 out
+          loud. Play one note each time you count.
+        </div>
+      </div>
+
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">
+        ▶ Start
+      </button>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statBeats">0</div>
+          <div class="stat-label">Beats</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statTime">0:00</div>
+          <div class="stat-label">Session</div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-label">BPM Goal · Target: 100</div>
+        <div class="goal-track">
+          <div class="goal-bar-wrap">
+            <div class="goal-bar" id="goalBar"></div>
+          </div>
+          <div class="goal-text" id="goalText">
+            <span id="currentBpmText">60</span> / 100
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <button
+          class="help-toggle"
+          onclick="
+            this.classList.toggle('open');
+            this.nextElementSibling.classList.toggle('open');
+          "
+        >
+          <span>How to use this drill</span><span class="arrow">▾</span>
+        </button>
+        <div class="help-body">
+          <div class="help-item">
+            <div class="help-item-title">🎯 Goal</div>
+            <div class="help-item-body">
+              Build <strong>rock-solid timing</strong>. Every note lands exactly
+              on the beat — no rushing, no dragging. The metronome is your
+              timing coach.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📋 Quarter Note Mode (Start Here)</div>
+            <div class="help-item-body">
+              <div class="help-step">
+                <div class="help-step-num">1</div>
+                <div class="help-step-text">
+                  Select <strong>♩ Quarter Note</strong> tab. Set BPM to
+                  <strong>60</strong>.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">2</div>
+                <div class="help-step-text">
+                  Press <strong>▶ Start</strong> — the beat boxes light up
+                  1→2→3→4.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">3</div>
+                <div class="help-step-text">
+                  Play <strong>any open string</strong> on every click. Count
+                  out loud: <em>"1 · 2 · 3 · 4"</em>.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">4</div>
+                <div class="help-step-text">
+                  Once comfortable, play your
+                  <strong>scale notes</strong> instead of open string — one note
+                  per beat.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">
+              📋 8th Note Mode (After Quarter Feels Easy)
+            </div>
+            <div class="help-item-body">
+              <div class="help-step">
+                <div class="help-step-num">1</div>
+                <div class="help-step-text">
+                  Select <strong>♪♪ 8th Notes</strong> tab. Keep BPM at
+                  <strong>60</strong> — don't increase it yet.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">2</div>
+                <div class="help-step-text">
+                  Now play <strong>2 notes per click</strong>. Count:
+                  <em>"1-and · 2-and · 3-and · 4-and"</em>.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">3</div>
+                <div class="help-step-text">
+                  The small "and" boxes between beats show the halfway point.
+                  Hit both the beat AND the "and".
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📈 BPM Progression</div>
+            <div class="help-item-body">
+              <strong>Start at 60 BPM.</strong> Once you can play 4 clean
+              measures without rushing, increase by <strong>5 BPM</strong>. Your
+              target is <strong>100 BPM</strong> for quarter notes — the
+              progress bar tracks this. Never jump more than 5 BPM at a time.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⏱ Recommended Time</div>
+            <div class="help-item-body">
+              <strong>5 minutes daily.</strong> First 2–3 min on quarter notes,
+              last 2 min on 8th notes. Use this drill
+              <strong>after</strong> fretboard and scale drills when fingers are
+              already warm.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── Storage ── */
+      const Store = {
+        get: (k, d) => {
+          try {
+            const v = localStorage.getItem(k);
+            return v !== null ? JSON.parse(v) : d;
+          } catch {
+            return d;
+          }
+        },
+        set: (k, v) => {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
+        },
+      };
+
+      function updateStreak() {
+        const today = new Date().toDateString();
+        const last = Store.get('gps_metro_last', null);
+        const streak = Store.get('gps_metro_streak', 0);
+        if (last === today) return streak;
+        const yest = new Date(Date.now() - 86400000).toDateString();
+        const next = last === yest ? streak + 1 : 1;
+        Store.set('gps_metro_last', today);
+        Store.set('gps_metro_streak', next);
+        return next;
+      }
+
+      /* ── Audio ── */
+      let audioCtx = null;
+
+      function getAudio() {
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        return audioCtx;
+      }
+
+      function playClick(accent = false) {
+        try {
+          const ctx = getAudio();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = accent ? 1100 : 880;
+          gain.gain.setValueAtTime(accent ? 0.4 : 0.25, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.06);
+        } catch (e) {}
+      }
+
+      /* ── State ── */
+      let bpm = Store.get('gps_metro_bpm', 60);
+      let noteValue = 'quarter'; // 'quarter' or 'eighth'
+      let playing = false;
+      let intervalId = null;
+      let currentBeat = 0; // 0-3 (4 beats)
+      let currentSub = 0; // 0-1 (subdivision: 0=beat, 1=and)
+      let totalBeats = 0;
+      let sessionStart = Date.now();
+      let sessionLogged = false;
+
+      /* ── Init ── */
+      document.getElementById('statStreak').textContent = Store.get(
+        'gps_metro_streak',
+        0,
+      );
+      applyBpm(bpm);
+      buildBeats();
+      updateGoal();
+      startTimer();
+
+      /* ── Note value ── */
+      function setNoteValue(v) {
+        noteValue = v;
+        document
+          .getElementById('tabQuarter')
+          .classList.toggle('active', v === 'quarter');
+        document
+          .getElementById('tabEighth')
+          .classList.toggle('active', v === 'eighth');
+        document.getElementById('tipBox').innerHTML =
+          v === 'quarter'
+            ? '<strong>Quarter notes:</strong> One note per click. Count <em>1 · 2 · 3 · 4</em> out loud. Play one note each time you count.'
+            : '<strong>8th notes:</strong> Two notes per click. Count <em>1-and · 2-and · 3-and · 4-and</em>. Play on both the number and the "and".';
+        if (playing) {
+          stopPlay();
+        }
+        currentBeat = 0;
+        currentSub = 0;
+        buildBeats();
+        updateCountDisplay();
+      }
+
+      /* ── BPM ── */
+      function changeBpm(delta) {
+        setBpm(Math.min(120, Math.max(40, bpm + delta)));
+      }
+
+      function setBpm(v) {
+        bpm = v;
+        applyBpm(v);
+        if (playing) {
+          stopPlay();
+          startPlay();
+        }
+      }
+
+      function applyBpm(v) {
+        bpm = v;
+        document.getElementById('bpmDisplay').textContent = v;
+        document.getElementById('bpmSlider').value = v;
+        Store.set('gps_metro_bpm', v);
+        updateGoal();
+      }
+
+      function updateGoal() {
+        const pct = Math.min(100, Math.round((bpm / 100) * 100));
+        document.getElementById('goalBar').style.width = pct + '%';
+        document.getElementById('currentBpmText').textContent = bpm;
+        document.getElementById('goalText').innerHTML =
+          `<span id="currentBpmText">${bpm}</span> / 100`;
+      }
+
+      /* ── Beat display ── */
+      function buildBeats() {
+        const el = document.getElementById('beatsRow');
+        el.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const group = document.createElement('div');
+          group.className = 'beat-group';
+
+          const box = document.createElement('div');
+          box.className = 'beat-box' + (i === 0 ? ' accent' : '');
+          box.id = `beat_${i}`;
+          box.textContent = i + 1;
+          group.appendChild(box);
+
+          if (noteValue === 'eighth') {
+            const sub = document.createElement('div');
+            sub.className = 'sub-box';
+            sub.id = `sub_${i}`;
+            sub.textContent = 'and';
+            group.appendChild(sub);
+          }
+
+          const label = document.createElement('div');
+          label.className = 'beat-label';
+          label.textContent =
+            noteValue === 'eighth' ? `${i + 1}-and` : `${i + 1}`;
+          group.appendChild(label);
+
+          el.appendChild(group);
+        }
+      }
+
+      function updateCountDisplay() {
+        const counts = ['1', '2', '3', '4'];
+        if (noteValue === 'quarter') {
+          document.getElementById('countDisplay').innerHTML = counts
+            .map((c, i) =>
+              i === currentBeat ? `<span class="cur">${c}</span>` : c,
+            )
+            .join(' · ');
+        } else {
+          document.getElementById('countDisplay').innerHTML = counts
+            .map((c, i) => {
+              const beatActive = i === currentBeat && currentSub === 0;
+              const andActive = i === currentBeat && currentSub === 1;
+              return `${beatActive ? `<span class="cur">${c}</span>` : c}-${andActive ? `<span class="cur">and</span>` : 'and'}`;
+            })
+            .join(' · ');
+        }
+      }
+
+      function highlightBeat() {
+        // Clear all
+        for (let i = 0; i < 4; i++) {
+          const b = document.getElementById(`beat_${i}`);
+          if (b) b.classList.remove('active');
+          const s = document.getElementById(`sub_${i}`);
+          if (s) s.classList.remove('active');
+        }
+
+        if (noteValue === 'quarter') {
+          const b = document.getElementById(`beat_${currentBeat}`);
+          if (b) b.classList.add('active');
+          playClick(currentBeat === 0);
+        } else {
+          if (currentSub === 0) {
+            const b = document.getElementById(`beat_${currentBeat}`);
+            if (b) b.classList.add('active');
+            playClick(currentBeat === 0);
+          } else {
+            const s = document.getElementById(`sub_${currentBeat}`);
+            if (s) s.classList.add('active');
+            playClick(false);
+          }
+        }
+
+        updateCountDisplay();
+      }
+
+      function tick() {
+        highlightBeat();
+        totalBeats++;
+        document.getElementById('statBeats').textContent = totalBeats;
+
+        if (!sessionLogged && totalBeats >= 8) {
+          sessionLogged = true;
+          const streak = updateStreak();
+          document.getElementById('statStreak').textContent = streak;
+          Store.set('gps_metro_total', Store.get('gps_metro_total', 0) + 1);
+        }
+
+        if (noteValue === 'quarter') {
+          currentBeat = (currentBeat + 1) % 4;
+        } else {
+          currentSub++;
+          if (currentSub > 1) {
+            currentSub = 0;
+            currentBeat = (currentBeat + 1) % 4;
+          }
+        }
+      }
+
+      function togglePlay() {
+        playing ? stopPlay() : startPlay();
+      }
+
+      function startPlay() {
+        playing = true;
+        currentBeat = 0;
+        currentSub = 0;
+        document.getElementById('playBtn').textContent = '⏸ Stop';
+        document.getElementById('playBtn').classList.add('playing');
+        // Interval: for quarter = 60000/bpm ms, for eighth = 30000/bpm ms
+        const ms =
+          noteValue === 'quarter'
+            ? Math.round(60000 / bpm)
+            : Math.round(30000 / bpm);
+        tick(); // immediate first beat
+        intervalId = setInterval(tick, ms);
+      }
+
+      function stopPlay() {
+        playing = false;
+        clearInterval(intervalId);
+        document.getElementById('playBtn').textContent = '▶ Start';
+        document.getElementById('playBtn').classList.remove('playing');
+        // Clear highlights
+        for (let i = 0; i < 4; i++) {
+          const b = document.getElementById(`beat_${i}`);
+          if (b) b.classList.remove('active');
+          const s = document.getElementById(`sub_${i}`);
+          if (s) s.classList.remove('active');
+        }
+      }
+
+      function startTimer() {
+        setInterval(() => {
+          const s = Math.floor((Date.now() - sessionStart) / 1000);
+          document.getElementById('statTime').textContent =
+            `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>

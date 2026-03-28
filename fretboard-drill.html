@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fretboard Drill · GPS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0e0c;
+        --surface: #1a1814;
+        --surface2: #211f1b;
+        --border: #2a2620;
+        --gold: #e8c97a;
+        --green: #7ec8a4;
+        --blue: #7ab8e8;
+        --red: #e87a8a;
+        --text: #f0e8d8;
+        --muted: #7a7060;
+        --dim: #4a4640;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .nav-brand {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+        margin-right: 16px;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .nav-link {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--border);
+      }
+      .nav-link.active {
+        color: var(--gold);
+        background: var(--border);
+      }
+
+      .page {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+
+      .page-header {
+        margin-bottom: 28px;
+      }
+      .page-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.4rem;
+        letter-spacing: 4px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .page-sub {
+        font-size: 0.68rem;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 4px;
+      }
+
+      .config {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+      }
+      .config-label {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .string-toggles {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .string-toggle {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        font-size: 0.68rem;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+        letter-spacing: 1px;
+      }
+      .string-toggle.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #0f0e0c;
+        font-weight: 600;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px 28px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+      }
+
+      .pos-label {
+        font-size: 0.62rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .position {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.4rem;
+        letter-spacing: 2px;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+      .string-num {
+        color: var(--gold);
+      }
+      .fret-num {
+        color: var(--green);
+      }
+      .sub-pos {
+        font-size: 0.68rem;
+        color: var(--dim);
+        letter-spacing: 1px;
+        margin-bottom: 28px;
+      }
+
+      .fret-visual {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 28px;
+        height: 38px;
+      }
+      .fret-dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: var(--dim);
+        flex-shrink: 0;
+        transition: all 0.25s;
+      }
+      .fret-dot.open-string {
+        border-color: var(--dim);
+      }
+      .fret-dot.active {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #0f0e0c;
+        font-weight: 700;
+        transform: scale(1.15);
+        box-shadow: 0 0 18px rgba(232, 201, 122, 0.4);
+      }
+      .fret-dot.open-active {
+        background: var(--green);
+        border-color: var(--green);
+        color: #0f0e0c;
+        font-weight: 700;
+        transform: scale(1.15);
+        box-shadow: 0 0 18px rgba(126, 200, 164, 0.4);
+      }
+      .fret-connector {
+        width: 14px;
+        height: 2px;
+        background: var(--border);
+        flex-shrink: 0;
+      }
+
+      .note-reveal {
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .note-hidden {
+        width: 76px;
+        height: 76px;
+        border: 2px dashed var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+      }
+      .note-shown {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+      }
+      .note-name {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 4.5rem;
+        line-height: 1;
+        color: var(--gold);
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .note-sublabel {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      @keyframes popIn {
+        from {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .btn {
+        flex: 1;
+        padding: 13px 20px;
+        border-radius: 10px;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: none;
+        transition: all 0.15s;
+      }
+      .btn-reveal {
+        background: var(--gold);
+        color: #0f0e0c;
+        font-weight: 600;
+      }
+      .btn-reveal:hover {
+        background: #f0d88a;
+        transform: translateY(-1px);
+      }
+      .btn-reveal:disabled {
+        background: var(--surface2);
+        color: var(--dim);
+        cursor: not-allowed;
+        transform: none;
+      }
+      .btn-next {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-next:hover {
+        border-color: var(--dim);
+        transform: translateY(-1px);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .stat {
+        background: var(--surface);
+        padding: 12px;
+        text-align: center;
+      }
+      .stat-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.6rem;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .stat-label {
+        font-size: 0.58rem;
+        letter-spacing: 2px;
+        color: var(--dim);
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      @keyframes flash {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .flash {
+        animation: flash 0.25s ease;
+      }
+
+      .help-section {
+        margin-top: 20px;
+      }
+      .help-toggle {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .help-toggle:hover {
+        border-color: var(--dim);
+        color: var(--text);
+      }
+      .help-toggle .arrow {
+        transition: transform 0.2s;
+      }
+      .help-toggle.open .arrow {
+        transform: rotate(180deg);
+      }
+      .help-body {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+      }
+      .help-body.open {
+        display: block;
+        padding: 20px;
+      }
+      .help-item {
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .help-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+      .help-item-title {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .help-item-body {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .help-item-body strong {
+        color: var(--text);
+      }
+      .help-step {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .help-step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .help-step-text {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">🎸 GPS</a>
+      <a class="nav-link" href="index.html">Dashboard</a>
+      <a class="nav-link active" href="fretboard-drill.html">Fretboard</a>
+      <a class="nav-link" href="scale-drill.html">Scales</a>
+      <a class="nav-link" href="octave-explorer.html">Octaves</a>
+      <a class="nav-link" href="metronome-drill.html">Metronome</a>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <div class="page-title">Fretboard Drill</div>
+        <div class="page-sub">String → Fret → Identify the note</div>
+      </div>
+
+      <div class="config">
+        <div class="config-label">Active Strings</div>
+        <div class="string-toggles" id="stringToggles"></div>
+      </div>
+
+      <div class="card">
+        <div class="pos-label">Find This Position</div>
+        <div class="position">
+          <span class="string-num" id="stringDisplay">—</span>
+          <span style="color: var(--dim)"> · </span>
+          <span class="fret-num" id="fretDisplay">—</span>
+        </div>
+        <div class="sub-pos" id="subPos">press Next to begin</div>
+        <div class="fret-visual" id="fretVisual"></div>
+        <div class="note-reveal">
+          <div class="note-hidden" id="noteHidden">NOTE</div>
+          <div class="note-shown" id="noteShown">
+            <div class="note-name" id="noteName">C</div>
+            <div class="note-sublabel">Middle Octave</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button
+          class="btn btn-reveal"
+          id="revealBtn"
+          onclick="revealNote()"
+          disabled
+        >
+          Reveal
+        </button>
+        <button class="btn btn-next" onclick="nextDrill()">Next →</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statDrilled">0</div>
+          <div class="stat-label">Drilled</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statTime">0:00</div>
+          <div class="stat-label">Session</div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <button
+          class="help-toggle"
+          onclick="
+            this.classList.toggle('open');
+            this.nextElementSibling.classList.toggle('open');
+          "
+        >
+          <span>How to use this drill</span><span class="arrow">▾</span>
+        </button>
+        <div class="help-body">
+          <div class="help-item">
+            <div class="help-item-title">🎯 Goal</div>
+            <div class="help-item-body">
+              Train your fingers to go to the right position
+              <strong>without thinking</strong>. Hear a position → move
+              instantly → no looking at fingers.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📋 How to Use</div>
+            <div class="help-item-body">
+              <div class="help-step">
+                <div class="help-step-num">1</div>
+                <div class="help-step-text">
+                  Select which <strong>strings are active</strong> using the
+                  toggle buttons. Start with 1st & 2nd only.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">2</div>
+                <div class="help-step-text">
+                  Press <strong>Next →</strong> — a random string + fret
+                  position appears.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">3</div>
+                <div class="help-step-text">
+                  <strong>Play that position on your guitar</strong> first. Say
+                  the note name out loud if you think you know it.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">4</div>
+                <div class="help-step-text">
+                  Press <strong>Reveal</strong> to check the note name. Were you
+                  right?
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">5</div>
+                <div class="help-step-text">
+                  Press <strong>Next →</strong> again. Repeat for 5 minutes.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📈 Progression</div>
+            <div class="help-item-body">
+              Start with <strong>1st & 2nd string only</strong>. Once those feel
+              instant (no hesitation), enable the 3rd string toggle. Then 4th.
+              Add strings only when your instructor introduces them.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⏱ Recommended Time</div>
+            <div class="help-item-body">
+              <strong>5 minutes daily.</strong> Do this first in your practice
+              session as a warm-up. Even 10–15 random drills per day builds
+              strong muscle memory within weeks.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── Storage ── */
+      const Store = {
+        get: (k, d) => {
+          try {
+            const v = localStorage.getItem(k);
+            return v !== null ? JSON.parse(v) : d;
+          } catch {
+            return d;
+          }
+        },
+        set: (k, v) => {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
+        },
+      };
+
+      function updateStreak() {
+        const today = new Date().toDateString();
+        const last = Store.get('gps_fretboard_last', null);
+        const streak = Store.get('gps_fretboard_streak', 0);
+        if (last === today) return streak;
+        const yest = new Date(Date.now() - 86400000).toDateString();
+        const next = last === yest ? streak + 1 : 1;
+        Store.set('gps_fretboard_last', today);
+        Store.set('gps_fretboard_streak', next);
+        return next;
+      }
+
+      /* ── Fretboard data ── */
+      // Add more frets to notes{} as you learn new positions!
+      const fretboardData = {
+        1: {
+          name: '1st (E)',
+          notes: { 0: 'E', 1: 'F', 3: 'G', 5: 'A', 7: 'B', 8: 'C' },
+        },
+        2: {
+          name: '2nd (B)',
+          notes: { 1: 'C', 3: 'D', 5: 'E', 6: 'F', 8: 'G' },
+        },
+        3: { name: '3rd (G)', notes: { 0: 'G', 2: 'A', 4: 'B', 5: 'C' } },
+        4: { name: '4th (D)', notes: { 0: 'D', 2: 'E', 3: 'F', 5: 'G' } },
+      };
+
+      // START with only 1st & 2nd string (what you know now)
+      // Add 3, 4 as your instructor introduces them
+      let activeStrings = new Set(Store.get('gps_fretboard_strings', [1, 2]));
+
+      let current = null;
+      let revealed = false;
+      let drilled = 0;
+      let sessionStart = Date.now();
+
+      /* ── Init ── */
+      document.getElementById('statStreak').textContent = Store.get(
+        'gps_fretboard_streak',
+        0,
+      );
+      buildToggles();
+      startTimer();
+
+      function buildToggles() {
+        const el = document.getElementById('stringToggles');
+        el.innerHTML = '';
+        Object.entries(fretboardData).forEach(([s, d]) => {
+          const b = document.createElement('button');
+          b.className =
+            'string-toggle' + (activeStrings.has(+s) ? ' active' : '');
+          b.textContent = d.name;
+          b.onclick = () => {
+            if (activeStrings.has(+s)) {
+              if (activeStrings.size > 1) activeStrings.delete(+s);
+            } else activeStrings.add(+s);
+            Store.set('gps_fretboard_strings', [...activeStrings]);
+            buildToggles();
+          };
+          el.appendChild(b);
+        });
+      }
+
+      function buildFretVisual(fret, isOpen) {
+        const el = document.getElementById('fretVisual');
+        el.innerHTML = '';
+        const MAX = 5;
+        const od = document.createElement('div');
+        od.className = 'fret-dot ' + (isOpen ? 'open-active' : 'open-string');
+        od.textContent = isOpen ? '●' : 'O';
+        el.appendChild(od);
+        for (let i = 1; i <= MAX; i++) {
+          const c = document.createElement('div');
+          c.className = 'fret-connector';
+          el.appendChild(c);
+          const d = document.createElement('div');
+          d.className = 'fret-dot' + (!isOpen && fret === i ? ' active' : '');
+          d.textContent = i;
+          el.appendChild(d);
+        }
+      }
+
+      function nextDrill() {
+        const positions = [];
+        activeStrings.forEach((s) => {
+          Object.entries(fretboardData[s].notes).forEach(([f, n]) =>
+            positions.push({ string: s, fret: +f, note: n }),
+          );
+        });
+        if (!positions.length) return;
+        let pick;
+        do {
+          pick = positions[Math.floor(Math.random() * positions.length)];
+        } while (
+          current &&
+          pick.string === current.string &&
+          pick.fret === current.fret &&
+          positions.length > 1
+        );
+
+        current = pick;
+        revealed = false;
+        const isOpen = pick.fret === 0;
+        const ord = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][pick.string];
+
+        document.getElementById('stringDisplay').textContent = `${ord} String`;
+        document.getElementById('fretDisplay').textContent = isOpen
+          ? 'Open'
+          : `Fret ${pick.fret}`;
+        document.getElementById('subPos').textContent = isOpen
+          ? `play open ${ord} string`
+          : `press fret ${pick.fret} on ${ord} string`;
+        document.getElementById('noteHidden').style.display = 'flex';
+        document.getElementById('noteShown').style.display = 'none';
+        document.getElementById('revealBtn').disabled = false;
+        buildFretVisual(pick.fret, isOpen);
+
+        const pos = document.getElementById('stringDisplay').parentElement;
+        pos.classList.remove('flash');
+        void pos.offsetWidth;
+        pos.classList.add('flash');
+
+        drilled++;
+        document.getElementById('statDrilled').textContent = drilled;
+
+        // update streak & total on first drill of session
+        if (drilled === 1) {
+          const streak = updateStreak();
+          document.getElementById('statStreak').textContent = streak;
+          Store.set(
+            'gps_fretboard_total',
+            Store.get('gps_fretboard_total', 0) + 1,
+          );
+        }
+      }
+
+      function revealNote() {
+        if (!current || revealed) return;
+        revealed = true;
+        document.getElementById('noteName').textContent = current.note;
+        document.getElementById('noteHidden').style.display = 'none';
+        document.getElementById('noteShown').style.display = 'flex';
+        document.getElementById('revealBtn').disabled = true;
+      }
+
+      function startTimer() {
+        setInterval(() => {
+          const s = Math.floor((Date.now() - sessionStart) / 1000);
+          document.getElementById('statTime').textContent =
+            `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>

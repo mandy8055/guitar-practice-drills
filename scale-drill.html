@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scale Drill · GPS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0e0c;
+        --surface: #1a1814;
+        --surface2: #211f1b;
+        --border: #2a2620;
+        --gold: #e8c97a;
+        --green: #7ec8a4;
+        --blue: #7ab8e8;
+        --red: #e87a8a;
+        --text: #f0e8d8;
+        --muted: #7a7060;
+        --dim: #4a4640;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'DM Mono', monospace;
+        min-height: 100vh;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 12px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .nav-brand {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+        margin-right: 16px;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .nav-link {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--border);
+      }
+      .nav-link.active {
+        color: var(--green);
+        background: var(--border);
+      }
+
+      .page {
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 32px 20px;
+      }
+      .page-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2.4rem;
+        letter-spacing: 4px;
+        color: var(--green);
+        line-height: 1;
+      }
+      .page-sub {
+        font-size: 0.68rem;
+        color: var(--muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 4px;
+        margin-bottom: 28px;
+      }
+
+      /* Scale selector */
+      .scale-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .scale-tab {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        font-size: 0.68rem;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s;
+        letter-spacing: 1px;
+      }
+      .scale-tab.active {
+        background: var(--green);
+        border-color: var(--green);
+        color: #0f0e0c;
+        font-weight: 600;
+      }
+
+      /* BPM control */
+      .bpm-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+      }
+      .bpm-label {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .bpm-slider {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+      .bpm-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--green);
+        cursor: pointer;
+      }
+      .bpm-value {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.8rem;
+        color: var(--green);
+        line-height: 1;
+        min-width: 52px;
+        text-align: right;
+      }
+      .bpm-unit {
+        font-size: 0.6rem;
+        color: var(--muted);
+        letter-spacing: 1px;
+      }
+
+      /* Main card */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px 24px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--green),
+          transparent
+        );
+      }
+
+      /* Note dots row */
+      .note-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .note-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: var(--dim);
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .note-dot.played {
+        border-color: var(--dim);
+        color: var(--muted);
+      }
+      .note-dot.current {
+        background: var(--green);
+        border-color: var(--green);
+        color: #0f0e0c;
+        font-weight: 700;
+        transform: scale(1.25);
+        box-shadow: 0 0 16px rgba(126, 200, 164, 0.5);
+      }
+      .note-dot.upcoming {
+        border-color: var(--border);
+        color: var(--dim);
+      }
+
+      /* Direction */
+      .direction {
+        font-size: 0.65rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .dir-arrow {
+        font-size: 1.2rem;
+        color: var(--green);
+        margin-right: 8px;
+      }
+
+      /* Big note */
+      .big-note {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 7rem;
+        line-height: 1;
+        color: var(--green);
+        transition: all 0.1s;
+      }
+      .big-note.flash {
+        animation: noteFlash 0.15s ease;
+      }
+      @keyframes noteFlash {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.4;
+          transform: scale(0.9);
+        }
+      }
+
+      .pos-indicator {
+        font-size: 0.65rem;
+        color: var(--dim);
+        letter-spacing: 2px;
+        margin-top: 8px;
+      }
+
+      /* Position hint */
+      .pos-hint {
+        font-size: 0.68rem;
+        color: var(--muted);
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 16px;
+        margin-top: 16px;
+        display: inline-block;
+      }
+
+      /* Buttons */
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .btn {
+        flex: 1;
+        padding: 14px 20px;
+        border-radius: 10px;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.78rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: none;
+        transition: all 0.15s;
+      }
+      .btn-play {
+        background: var(--green);
+        color: #0f0e0c;
+        font-weight: 600;
+      }
+      .btn-play:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+      .btn-reset {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-reset:hover {
+        border-color: var(--dim);
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .stat {
+        background: var(--surface);
+        padding: 12px 8px;
+        text-align: center;
+      }
+      .stat-num {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.5rem;
+        color: var(--green);
+        line-height: 1;
+      }
+      .stat-label {
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+        color: var(--dim);
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      /* Log */
+      .log-section {
+        margin-top: 20px;
+      }
+      .log-title {
+        font-size: 0.62rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .log-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.68rem;
+      }
+      .log-date {
+        color: var(--muted);
+      }
+      .log-info {
+        color: var(--text);
+      }
+      .log-bpm {
+        color: var(--green);
+      }
+
+      .help-section {
+        margin-top: 20px;
+      }
+      .help-toggle {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .help-toggle:hover {
+        border-color: var(--dim);
+        color: var(--text);
+      }
+      .help-toggle .arrow {
+        transition: transform 0.2s;
+      }
+      .help-toggle.open .arrow {
+        transform: rotate(180deg);
+      }
+      .help-body {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+      }
+      .help-body.open {
+        display: block;
+        padding: 20px;
+      }
+      .help-item {
+        margin-bottom: 18px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+      }
+      .help-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+      .help-item-title {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--green);
+        margin-bottom: 8px;
+      }
+      .help-item-body {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+      .help-item-body strong {
+        color: var(--text);
+      }
+      .help-step {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .help-step-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: var(--muted);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .help-step-text {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">🎸 GPS</a>
+      <a class="nav-link" href="index.html">Dashboard</a>
+      <a class="nav-link" href="fretboard-drill.html">Fretboard</a>
+      <a class="nav-link active" href="scale-drill.html">Scales</a>
+      <a class="nav-link" href="octave-explorer.html">Octaves</a>
+      <a class="nav-link" href="metronome-drill.html">Metronome</a>
+    </nav>
+
+    <div class="page">
+      <div class="page-title">Scale Drill</div>
+      <div class="page-sub">Play notes one by one at the set tempo</div>
+
+      <div class="scale-tabs" id="scaleTabs"></div>
+
+      <div class="bpm-row">
+        <div>
+          <div class="bpm-label">Tempo</div>
+          <div class="bpm-unit">BPM</div>
+        </div>
+        <input
+          class="bpm-slider"
+          type="range"
+          min="40"
+          max="120"
+          value="60"
+          id="bpmSlider"
+          oninput="updateBpm(this.value)"
+        />
+        <div class="bpm-value" id="bpmDisplay">60</div>
+      </div>
+
+      <div class="card">
+        <div class="note-dots" id="noteDots"></div>
+        <div class="direction">
+          <span class="dir-arrow" id="dirArrow">↑</span
+          ><span id="dirLabel">Going Up</span>
+        </div>
+        <div class="big-note" id="bigNote">—</div>
+        <div class="pos-indicator" id="posIndicator">
+          Select a scale and press Play
+        </div>
+        <div class="pos-hint" id="posHint" style="display: none"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-play" id="playBtn" onclick="togglePlay()">
+          ▶ Play
+        </button>
+        <button class="btn btn-reset" onclick="resetDrill()">Reset</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statReps">0</div>
+          <div class="stat-label">Reps</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statSessions">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statTime">0:00</div>
+          <div class="stat-label">Today</div>
+        </div>
+      </div>
+
+      <div class="log-section">
+        <div class="log-title">Recent Sessions</div>
+        <div class="log-list" id="logList"></div>
+      </div>
+
+      <div class="help-section">
+        <button
+          class="help-toggle"
+          onclick="
+            this.classList.toggle('open');
+            this.nextElementSibling.classList.toggle('open');
+          "
+        >
+          <span>How to use this drill</span><span class="arrow">▾</span>
+        </button>
+        <div class="help-body">
+          <div class="help-item">
+            <div class="help-item-title">🎯 Goal</div>
+            <div class="help-item-body">
+              Play scales <strong>smoothly up and down</strong> without stopping
+              or hesitating. The metronome keeps you honest — every note gets
+              equal time.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📋 How to Use</div>
+            <div class="help-item-body">
+              <div class="help-step">
+                <div class="help-step-num">1</div>
+                <div class="help-step-text">
+                  Pick a <strong>scale</strong> — start with C Major since you
+                  know it best.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">2</div>
+                <div class="help-step-text">
+                  Set <strong>BPM to 60</strong> to start. Use − and + buttons
+                  or the slider.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">3</div>
+                <div class="help-step-text">
+                  Press <strong>▶ Play</strong> — notes will highlight one by
+                  one automatically.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">4</div>
+                <div class="help-step-text">
+                  Play each <strong>highlighted note</strong> on your guitar as
+                  it lights up. The position hint below shows you which string
+                  and fret.
+                </div>
+              </div>
+              <div class="help-step">
+                <div class="help-step-num">5</div>
+                <div class="help-step-text">
+                  The drill goes
+                  <strong>up then back down</strong> automatically. Each full
+                  up+down = 1 rep.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📅 Daily Rotation</div>
+            <div class="help-item-body">
+              <strong>Day 1 & 2:</strong> C Major ·
+              <strong>Day 3 & 4:</strong> A Minor · <strong>Day 5:</strong> C
+              Major 2 Octaves · <strong>Day 6:</strong> Weakest one from the
+              week · <strong>Day 7:</strong> Rest 🎯
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">📈 Progression</div>
+            <div class="help-item-body">
+              Start at <strong>60 BPM</strong>. Once you can play 3 clean reps
+              without a mistake, bump up by <strong>5 BPM</strong>. Your goal is
+              to reach 80 BPM on all three scales before moving on.
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⏱ Recommended Time</div>
+            <div class="help-item-body">
+              <strong>5 minutes daily.</strong> That's roughly 6–10 reps
+              depending on BPM. Quality over quantity — slow and clean beats
+              fast and sloppy every time.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── Storage ── */
+      const Store = {
+        get: (k, d) => {
+          try {
+            const v = localStorage.getItem(k);
+            return v !== null ? JSON.parse(v) : d;
+          } catch {
+            return d;
+          }
+        },
+        set: (k, v) => {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
+        },
+      };
+
+      function updateStreak() {
+        const today = new Date().toDateString();
+        const last = Store.get('gps_scale_last', null);
+        const streak = Store.get('gps_scale_streak', 0);
+        if (last === today) return streak;
+        const yest = new Date(Date.now() - 86400000).toDateString();
+        const next = last === yest ? streak + 1 : 1;
+        Store.set('gps_scale_last', today);
+        Store.set('gps_scale_streak', next);
+        return next;
+      }
+
+      /* ── Scale data ── */
+      // Position hints: "string fret" for each note
+      const scales = {
+        'C Major': {
+          notes: ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'],
+          hints: [
+            '2nd·F1',
+            '2nd·F3',
+            '1st·Open',
+            '1st·F1',
+            '1st·F3',
+            '1st·F5',
+            '1st·F7',
+            '1st·F8',
+          ],
+        },
+        'A Minor': {
+          notes: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'A'],
+          hints: [
+            '1st·F5',
+            '1st·F7',
+            '1st·F8',
+            '?',
+            '1st·Open',
+            '1st·F1',
+            '1st·F3',
+            '1st·F5',
+          ],
+        },
+        'C Major 2 Oct': {
+          notes: [
+            'C',
+            'D',
+            'E',
+            'F',
+            'G',
+            'A',
+            'B',
+            'C',
+            'D',
+            'E',
+            'F',
+            'G',
+            'A',
+            'B',
+            'C',
+          ],
+          hints: [
+            '2nd·F1',
+            '2nd·F3',
+            '1st·Open',
+            '1st·F1',
+            '1st·F3',
+            '1st·F5',
+            '1st·F7',
+            '1st·F8',
+            '?',
+            '?',
+            '?',
+            '?',
+            '?',
+            '?',
+            '?',
+          ],
+        },
+      };
+
+      let scaleKeys = Object.keys(scales);
+      let currentScale = scaleKeys[0];
+      let currentIdx = 0;
+      let goingUp = true;
+      let playing = false;
+      let intervalId = null;
+      let bpm = Store.get('gps_scale_bpm', 60);
+      let reps = 0;
+      let sessionStart = Date.now();
+      let sessionLogged = false;
+
+      /* ── Init ── */
+      document.getElementById('bpmSlider').value = bpm;
+      document.getElementById('bpmDisplay').textContent = bpm;
+      document.getElementById('statStreak').textContent = Store.get(
+        'gps_scale_streak',
+        0,
+      );
+      document.getElementById('statSessions').textContent = Store.get(
+        'gps_scale_total',
+        0,
+      );
+      buildTabs();
+      buildDots();
+      renderLog();
+      startTimer();
+
+      function buildTabs() {
+        const el = document.getElementById('scaleTabs');
+        el.innerHTML = '';
+        scaleKeys.forEach((s) => {
+          const b = document.createElement('button');
+          b.className = 'scale-tab' + (s === currentScale ? ' active' : '');
+          b.textContent = s;
+          b.onclick = () => {
+            if (playing) stopPlay();
+            currentScale = s;
+            buildTabs();
+            resetDrill();
+          };
+          el.appendChild(b);
+        });
+      }
+
+      function buildDots() {
+        const el = document.getElementById('noteDots');
+        el.innerHTML = '';
+        const notes = scales[currentScale].notes;
+        notes.forEach((n, i) => {
+          const d = document.createElement('div');
+          d.className =
+            'note-dot' +
+            (i === currentIdx
+              ? ' current'
+              : i < currentIdx
+                ? ' played'
+                : ' upcoming');
+          d.textContent = n;
+          el.appendChild(d);
+        });
+      }
+
+      function updateDisplay() {
+        const notes = scales[currentScale].notes;
+        const hints = scales[currentScale].hints;
+        const note = notes[currentIdx];
+
+        // Big note with flash
+        const el = document.getElementById('bigNote');
+        el.classList.remove('flash');
+        void el.offsetWidth;
+        el.classList.add('flash');
+        el.textContent = note;
+
+        // Position hint
+        const hintEl = document.getElementById('posHint');
+        if (hints[currentIdx] && hints[currentIdx] !== '?') {
+          hintEl.textContent = `📍 ${hints[currentIdx]}`;
+          hintEl.style.display = 'inline-block';
+        } else {
+          hintEl.style.display = 'none';
+        }
+
+        // Direction
+        document.getElementById('dirArrow').textContent = goingUp ? '↑' : '↓';
+        document.getElementById('dirLabel').textContent = goingUp
+          ? 'Going Up'
+          : 'Coming Down';
+
+        // Position indicator
+        document.getElementById('posIndicator').textContent =
+          `Note ${currentIdx + 1} of ${notes.length}`;
+
+        buildDots();
+      }
+
+      function advance() {
+        const notes = scales[currentScale].notes;
+
+        if (goingUp) {
+          if (currentIdx < notes.length - 1) {
+            currentIdx++;
+          } else {
+            goingUp = false;
+            currentIdx--;
+            reps++;
+            document.getElementById('statReps').textContent = reps;
+            if (!sessionLogged) {
+              logSession();
+              sessionLogged = true;
+            }
+          }
+        } else {
+          if (currentIdx > 0) {
+            currentIdx--;
+          } else {
+            goingUp = true;
+            currentIdx++;
+            reps++;
+            document.getElementById('statReps').textContent = reps;
+          }
+        }
+        updateDisplay();
+      }
+
+      function togglePlay() {
+        playing ? stopPlay() : startPlay();
+      }
+
+      function startPlay() {
+        playing = true;
+        document.getElementById('playBtn').textContent = '⏸ Pause';
+        updateDisplay();
+        const ms = Math.round(60000 / bpm);
+        intervalId = setInterval(advance, ms);
+      }
+
+      function stopPlay() {
+        playing = false;
+        clearInterval(intervalId);
+        document.getElementById('playBtn').textContent = '▶ Play';
+      }
+
+      function resetDrill() {
+        stopPlay();
+        currentIdx = 0;
+        goingUp = true;
+        document.getElementById('bigNote').textContent = '—';
+        document.getElementById('posIndicator').textContent =
+          'Select a scale and press Play';
+        document.getElementById('posHint').style.display = 'none';
+        document.getElementById('dirArrow').textContent = '↑';
+        document.getElementById('dirLabel').textContent = 'Going Up';
+        buildDots();
+      }
+
+      function updateBpm(v) {
+        bpm = +v;
+        document.getElementById('bpmDisplay').textContent = v;
+        Store.set('gps_scale_bpm', bpm);
+        if (playing) {
+          stopPlay();
+          startPlay();
+        }
+      }
+
+      function logSession() {
+        const streak = updateStreak();
+        document.getElementById('statStreak').textContent = streak;
+        const total = Store.get('gps_scale_total', 0) + 1;
+        Store.set('gps_scale_total', total);
+        document.getElementById('statSessions').textContent = total;
+
+        const log = Store.get('gps_scale_log', []);
+        log.unshift({
+          date: new Date().toLocaleDateString('en-IN'),
+          scale: currentScale,
+          bpm,
+        });
+        if (log.length > 7) log.pop();
+        Store.set('gps_scale_log', log);
+        renderLog();
+      }
+
+      function renderLog() {
+        const log = Store.get('gps_scale_log', []);
+        const el = document.getElementById('logList');
+        if (!log.length) {
+          el.innerHTML =
+            '<div style="font-size:0.68rem;color:var(--dim);padding:8px 0">No sessions yet</div>';
+          return;
+        }
+        el.innerHTML = log
+          .map(
+            (l) => `
+      <div class="log-item">
+        <span class="log-date">${l.date}</span>
+        <span class="log-info">${l.scale}</span>
+        <span class="log-bpm">${l.bpm} BPM</span>
+      </div>`,
+          )
+          .join('');
+      }
+
+      function startTimer() {
+        setInterval(() => {
+          const s = Math.floor((Date.now() - sessionStart) / 1000);
+          document.getElementById('statTime').textContent =
+            `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>
